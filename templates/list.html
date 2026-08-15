@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pokédex List — PokéVision</title>
+    <meta name="description" content="All 151 Generation 1 Pokémon supported by PokéVision AI Identifier.">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        /* ── List-page extras ── */
+        .list-search-wrap {
+            max-width: 420px;
+            margin: 0 auto 1.5rem;
+            position: relative;
+        }
+        .list-search-wrap input {
+            width: 100%;
+            padding: 0.7rem 1rem 0.7rem 2.8rem;
+            border-radius: 999px;
+            border: 1.5px solid rgba(255,255,255,0.18);
+            background: rgba(255,255,255,0.07);
+            color: #fff;
+            font-size: 0.95rem;
+            font-family: 'Nunito', sans-serif;
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
+            box-sizing: border-box;
+        }
+        .list-search-wrap input:focus {
+            border-color: rgba(139,92,246,0.6);
+            box-shadow: 0 0 0 3px rgba(139,92,246,0.18);
+        }
+        .list-search-wrap input::placeholder { color: rgba(255,255,255,0.4); }
+        .search-icon {
+            position: absolute;
+            left: 0.9rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1rem;
+            pointer-events: none;
+        }
+        .list-count {
+            text-align: center;
+            color: rgba(255,255,255,0.5);
+            font-size: 0.82rem;
+            margin-bottom: 1rem;
+        }
+        .pokemon-card { cursor: default; transition: transform .15s, box-shadow .15s; }
+        .pokemon-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
+        .pokemon-card.hidden-card { display: none; }
+    </style>
+</head>
+<body>
+
+    <!-- Full-screen particle canvas -->
+    <canvas id="bg-canvas"></canvas>
+    <div class="bg-grid"></div>
+    <div class="aurora-layer"></div>
+
+    <!-- Animated background -->
+    <div class="bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+        <div class="orb orb-5"></div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar glass-nav">
+        <div class="nav-brand">
+            <span class="nav-logo">◉</span>
+            <span>PokéVision</span>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="nav-link" id="nav-home">
+                <span class="nav-icon">🏠</span> Home
+            </a>
+            <a href="/list" class="nav-link active" id="nav-list">
+                <span class="nav-icon">📋</span> Pokédex List
+            </a>
+        </div>
+    </nav>
+
+    <!-- Page content -->
+    <div class="list-page-wrapper">
+        <div class="list-header">
+            <h1>📖 Pokédex</h1>
+            <p>Our model recognises all <strong>151 Generation 1</strong> Pokémon listed below.</p>
+            <a href="/" class="back-btn">← Back to Identifier</a>
+        </div>
+
+        <!-- Search bar -->
+        <div class="list-search-wrap">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="pokemon-search" placeholder="Search Pokémon…" autocomplete="off">
+        </div>
+        <p class="list-count" id="list-count">Showing <span id="visible-count">151</span> of 151 Pokémon</p>
+
+        <div class="glass-card" style="padding: 1.5rem;">
+            <div class="pokemon-grid" id="pokemon-grid">
+                {% for pokemon in pokemon_list %}
+                <div class="pokemon-card" data-name="{{ pokemon | lower }}">
+                    <span class="pokemon-id">#{{ "%03d"|format(loop.index) }}</span>
+                    <span class="pokemon-name-list">{{ pokemon }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            <p id="no-results" style="display:none; text-align:center; color:rgba(255,255,255,0.45); padding:2rem 0;">
+                No Pokémon match your search.
+            </p>
+        </div>
+    </div>
+
+    <footer class="site-footer-bar">
+        <p>PokéVision — AI Pokémon Identifier &nbsp;|&nbsp; Data from <a href="https://pokeapi.co" target="_blank">PokéAPI</a></p>
+    </footer>
+
+    <script src="/static/bg-animation.js"></script>
+    <script>
+        // ── Live search filter ──────────────────────────────
+        const searchInput  = document.getElementById('pokemon-search');
+        const cards        = document.querySelectorAll('.pokemon-card');
+        const visibleCount = document.getElementById('visible-count');
+        const noResults    = document.getElementById('no-results');
+        const total        = cards.length;
+
+        searchInput.addEventListener('input', () => {
+            const q = searchInput.value.trim().toLowerCase();
+            let shown = 0;
+            cards.forEach(card => {
+                const match = card.dataset.name.includes(q);
+                card.classList.toggle('hidden-card', !match);
+                if (match) shown++;
+            });
+            visibleCount.textContent = shown;
+            noResults.style.display = shown === 0 ? 'block' : 'none';
+        });
+    </script>
+</body>
+</html>
