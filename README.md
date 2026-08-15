@@ -3,7 +3,9 @@ title: Pokemon Api
 emoji: 🔥
 colorFrom: blue
 colorTo: red
-sdk: docker
+sdk: gradio
+sdk_version: 4.41.0
+app_file: app.py
 pinned: false
 ---
 
